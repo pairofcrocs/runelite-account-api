@@ -95,21 +95,22 @@ prints the exact reachable URL(s).
 > live account data. Only enable it on a network you trust, and prefer setting a specific **Bind
 > address** over listening on all interfaces. Leave it off if in doubt.
 
-## Building / running (macOS dev)
+## Building / running
 
-This repo reuses the sibling "drop rate clog" plugin's bundled dev jars via the symlinked `.deps/`
-folder (which includes the macOS arm64 LWJGL natives). From this `account-api/` directory:
+Dependencies (the RuneLite client and API) are resolved from `repo.runelite.net` by Gradle — no
+local jars needed. Requires JDK 11+.
+
+Run a development client with the plugin loaded:
 
 ```sh
-rm -rf build/devrun && mkdir -p build/devrun
-CP_DEPS=$(ls .deps/*.jar | tr '\n' ':')
-find src/main/java src/test/java -name '*.java' ! -name '._*' -print0 \
-  | xargs -0 javac -encoding UTF-8 -cp "$CP_DEPS" -processorpath "$(ls .deps/lombok-*.jar)" -d build/devrun
-java -ea -Xmx512m -cp "${CP_DEPS}build/devrun:src/main/resources" \
-  com.accountapi.AccountApiPluginTest --developer-mode
+./gradlew run
 ```
 
-The dev client auto-reads `~/.runelite/credentials.properties` for Jagex login — note it logs into
-the **same account**, so it will bump any RuneLite session you already have open.
+Or build the plugin without running:
 
-IGN: Two Crocs
+```sh
+./gradlew build
+```
+
+You can also import the project into IntelliJ IDEA and run `AccountApiPluginTest`, which is the
+standard way to develop a RuneLite plugin. The dev client uses your existing RuneLite login.
